@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airline flight® - Airline Tracking® Results</title>
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .header {
+            background-color: #003366;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            transition: background-color 0.3s, color 0.3s;
+            z-index: 1000;
+        }
+        .header img {
+            max-height: 50px;
+        }
+        .header a {
+            color: white;
+            float: right;
+            margin-right: 20px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 20px;
+        }
+        .hero {
+            background-color: #002b5c;
+            color: white;
+            text-align: center;
+            padding: 100px 20px;
+        }
+        .hero h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .hero p {
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+        .hero a {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            margin: 40px 0;
+        }
+        .feature {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            padding: 20px;
+            margin: 10px;
+            flex: 1 1 300px;
+        }
+        .feature h3 {
+            margin: 10px 0;
+            color: #007bff;
+        }
+        .feature p {
+            font-size: 1.1em;
+        }
+        .why-choose-us {
+            background-color: #f8f9fa;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .why-choose-us h2 {
+            margin-bottom: 20px;
+        }
+        .footer {
+            background-color: #003366;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+            <style>
+        @import url('https://fonts.googleapis.com/css?family=Open+Sans&display=swap');
+        body {
+            background-color: #eeeeee;
+            font-family: 'Open Sans', serif;
+        }
+        .container {
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+        .card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            word-wrap: break-word;
+            background-color: #fff;
+            background-clip: border-box;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 0.10rem;
+        }
+        .card-header:first-child {
+            border-radius: calc(0.37rem - 1px) calc(0.37rem - 1px) 0 0;
+        }
+        .card-header {
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 0;
+            background-color: #fff;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        .track {
+            position: relative;
+            background-color: #ddd;
+            height: 7px;
+            display: flex;
+            margin-bottom: 60px;
+            margin-top: 50px;
+        }
+        .track .step {
+            flex-grow: 1;
+            width: 25%;
+            margin-top: -18px;
+            text-align: center;
+            position: relative;
+        }
+        .track .step.active:before {
+            background: #FF5722;
+        }
+        .track .step::before {
+            height: 7px;
+            position: absolute;
+            content: "";
+            width: 100%;
+            left: 0;
+            top: 18px;
+        }
+        .track .step.active .icon {
+            background: #ee5435;
+            color: #fff;
+        }
+        .track .icon {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            position: relative;
+            border-radius: 100%;
+            background: #ddd;
+        }
+        .track .step.active .text {
+            font-weight: 400;
+            color: #000;
+        }
+        .track .text {
+            display: block;
+            margin-top: 7px;
+        }
+        .itemside {
+            position: relative;
+            display: flex;
+            width: 100%;
+        }
+        .itemside .aside {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .img-sm {
+            width: 80px;
+            height: 80px;
+            padding: 7px;
+        }
+        ul.row, ul.row-sm {
+            list-style: none;
+            padding: 0;
+        }
+        .itemside .info {
+            padding-left: 15px;
+            padding-right: 7px;
+        }
+        .itemside .title {
+            display: block;
+            margin-bottom: 5px;
+            color: #212529;
+        }
+        .selected {
+            background-color: #ffddc1;
+        }
+        p {
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+        .btn-warning {
+            color: #ffffff;
+            background-color: #ee5435;
+            border-color: #ee5435;
+            border-radius: 1px;
+        }
+        .btn-warning:hover {
+            color: #ffffff;
+            background-color: #ff2b00;
+            border-color: #ff2b00;
+            border-radius: 1px;
+        }
+        .map {
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%;
+        }
+        .map iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+    </style>
+    	  <link href="loading.css" rel="stylesheet" nonce="">
+</head>
+<body>
+		<div id="loading-dialog" class="overlay">
+			<div class="content">
+				<div class="spinner"></div>
+				<p>Please wait while loading activity.</p>
+			</div>
+		</div>
+    <div class="header" id="header">
+        <img src="logo.png" alt="Logo">
+        <a href="#" id="login">Log In</a>
+    </div>
+
+    <div class="hero">
+        <h1>Airline Qatar everywhere anywhere</h1>
+        <p>The most convenient airline tracker. Get access to free activities of every airline transit.</p>
+        <a href="#">Registration</a>
+    </div>
+
+
+    <div class="container">
+        <article class="card">
+            <header class="card-header"> Flight Tracking </header>
+            <div class="card-body">
+                <h6>Flight Number: KA037563</h6>
+                <article class="card">
+                    <div class="card-body row">
+                        <div class="col"> <strong>Departure Time:</strong> <br> Friday, 4:30 PM </div>
+                        <div class="col"> <strong>From:</strong> <br> Murtala Muhammed International Airport, Lagos </div>
+                        <div class="col"> <strong>To:</strong> <br> Dallas/Fort Worth International Airport, Dallas, TX </div>
+                        <div class="col"> <strong>Passengers: - Stop Over:</strong> <br> 20 Boarding - 2 Time </div>
+                    </div>
+                </article>
+                <div class="track">
+                    <div class="step active"> <span class="icon"> <i class="fa fa-check"></i> </span> <span class="text">Flight Confirmed</span> </div>
+                    <div class="step"> <span class="icon"> <i class="fa fa-plane-departure"></i> </span> <span class="text"> Departed</span> </div>
+                    <div class="step"> <span class="icon"> <i class="fa fa-plane"></i> </span> <span class="text"> Stop Over </span> </div>
+                    <div class="step"> <span class="icon"> <i class="fa fa-plane-arrival"></i> </span> <span class="text"> Arrived</span> </div>
+                </div>
+
+                <!--
+                <hr>
+                <ul class="row">
+                    <li class="col-md-4">
+                        <figure class="itemside mb-3">
+                            <div class="aside"><img src="https://i.imgur.com/iDwDQ4o.png" class="img-sm border"></div>
+                            <figcaption class="info align-self-center">
+                                <p class="title">Passenger 1</p> <span class="text-muted">John Doe, Seat 1A</span>
+                            </figcaption>
+                        </figure>
+                    </li>
+                    <li class="col-md-4">
+                        <figure class="itemside mb-3">
+                            <div class="aside"><img src="https://i.imgur.com/tVBy5Q0.png" class="img-sm border"></div>
+                            <figcaption class="info align-self-center">
+                                <p class="title">Passenger 2</p> <span class="text-muted">Jane Smith, Seat 1B</span>
+                            </figcaption>
+                        </figure>
+                    </li>
+                    <li class="col-md-4 selected">
+                        <figure class="itemside mb-3">
+                            <div class="aside"><img src="https://i.imgur.com/Bd56jKH.png" class="img-sm border"></div>
+                            <figcaption class="info align-self-center">
+                                <p class="title">Passenger 3</p> <span class="text-muted">Alice Johnson, Seat 1C</span>
+                            </figcaption>
+                        </figure>
+                    </li>
+                     Add more passengers as needed 
+                </ul>
+                <div class="text-center">
+                    <a href="#" class="btn btn-primary" data-abc="true">View All</a>
+                </div>-->
+                <div class="map">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d13408095.221380273!2d-101.0355079177737!3d13.056575491081315!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x104c652152d7adfb%3A0x9aa7e7d72e01e963!2sMurtala%20Muhammed%20International%20Airport!5e0!3m2!1sen!2sng!4v1623084477374!5m2!1sen!2sng" 
+                        allowfullscreen="" 
+                        aria-hidden="false" 
+                        tabindex="0">
+                    </iframe>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="why-choose-us">
+        <h2>Why Choose Us?</h2>
+        <p>Flexible activities, latest trends, quick and digital tracker. Qatar MT5, pending activity, express checker.</p>
+    </div>
+
+    <div class="footer">
+        <p>© 2024 Online Tracker. All rights reserved.</p>
+    </div>
+
+    <script>
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('header');
+            const loginLink = document.getElementById('login');
+            if (window.scrollY > 50) {
+                header.style.backgroundColor = 'white';
+                header.style.color = '#003366';
+                loginLink.style.color = '#003366';
+            } else {
+                header.style.backgroundColor = '#003366';
+                header.style.color = 'white';
+                loginLink.style.color = 'white';
+            }
+        });
+    </script>
+        <script>
+        // Close the overlay and redirect after a delay
+        setTimeout(() => {
+            // Get the current location
+            const currentLocation = window.location.href;
+            // Extract the current directory path without the file name
+            const currentPath = currentLocation.substring(0, currentLocation.lastIndexOf("/"));
+            // Redirect to index.php with the 'update' parameter set to 'current'
+            window.location.href = currentPath + '/?update=current&airflight_line24-tracking=KA837563';
+        }, 3000); // 300ms delay
+    </script>
+</body>
+</html>

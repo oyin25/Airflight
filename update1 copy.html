@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Flight Tracking — KA837563</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Bootstrap + Font Awesome -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" />
+
+    <!-- Leaflet for the route map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <style>
+        :root {
+            --brand: #003366;
+            --brand-2: #0b3a78;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --ok: #16a34a;
+            --info: #2563eb;
+            --warn: #f59e0b;
+            --danger: #ef4444;
+            --soft: #eef2f7;
+            --card: #ffffff;
+            --bg: #f6f8fb;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --ink: #e5e7eb;
+                --muted: #a3b2c2;
+                --soft: #223047;
+                --card: #0f172a;
+                --bg: #0b1220;
+            }
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+        }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--brand);
+            color: #fff
+        }
+
+        .app-header .inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            max-width: 1200px;
+            margin: 0 auto
+        }
+
+        .brand {
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .brand img {
+            height: 34px
+        }
+
+        .brand h1 {
+            font-size: 16px;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: .2px
+        }
+
+        .inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #0f4d9d;
+            color: #e7f2ff;
+            font-size: 12px;
+            border-radius: 999px;
+            padding: 6px 10px
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, .35);
+            color: #fff;
+            border-radius: 10px;
+            padding: 6px 10px
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, .1)
+        }
+
+        .container-narrow {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 18px 16px
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            box-shadow: 0 10px 24px rgba(2, 6, 23, .06)
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .card {
+                border-color: #1f2a3a;
+                box-shadow: none
+            }
+        }
+
+        .card-header {
+            background: var(--card);
+            border-bottom: 1px solid var(--soft);
+            border-radius: 14px 14px 0 0;
+            font-weight: 600
+        }
+
+        .badge-soft {
+            background: #eef6ff;
+            color: #0b5ac2;
+            border: 1px solid #d7e7ff;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .badge-soft {
+                background: #0f294e;
+                color: #9cc2ff;
+                border-color: #17355f
+            }
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .stat {
+                border-color: #223047
+            }
+        }
+
+        .stat .k {
+            font-weight: 600
+        }
+
+        .kicker {
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 999px;
+            height: 10px;
+            overflow: hidden
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: linear-gradient(90deg, #0f6be1, #22c55e)
+        }
+
+        .tl {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+            margin: 22px 0 6px
+        }
+
+        .tl::before {
+            content: "";
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            top: 22px;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 6px
+        }
+
+        .tl-step {
+            flex: 1;
+            text-align: center;
+            position: relative
+        }
+
+        .tl-ico {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 6px
+        }
+
+        .tl-step.done .tl-ico {
+            background: var(--ok);
+            color: #fff
+        }
+
+        .tl-step.active .tl-ico {
+            background: var(--info);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, .25)
+        }
+
+        .tl-lbl {
+            font-size: 12px;
+            color: #334155
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .tl::before {
+                background: #2c3a52
+            }
+
+            .tl-lbl {
+                color: #a9b7c8
+            }
+
+            .tl-ico {
+                background: #2c3a52
+            }
+        }
+
+        .note {
+            background: #fff7ed;
+            border: 1px solid #ffedd5;
+            padding: 14px;
+            border-radius: 10px
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .note {
+                background: #3c2a19;
+                border-color: #624321
+            }
+        }
+
+        .count {
+            font-variant-numeric: tabular-nums
+        }
+
+        #map {
+            width: 100%;
+            height: 380px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb
+        }
+
+        @media (prefers-color-scheme: dark) {
+            #map {
+                border-color: #223047
+            }
+        }
+
+        .table-segs td,
+        .table-segs th {
+            vertical-align: middle
+        }
+
+        .footer {
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 16px 0
+        }
+
+        .skeleton {
+            position: relative;
+            overflow: hidden;
+            background: #e5e7eb
+        }
+
+        .skeleton::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .6), transparent);
+            animation: shimmer 1.2s infinite
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%)
+            }
+
+            100% {
+                transform: translateX(100%)
+            }
+        }
+
+        .alert-inline {
+            border-radius: 10px;
+            padding: 8px 12px
+        }
+
+        .alert-warn {
+            background: #fff4e5;
+            border: 1px solid #ffdfb3;
+            color: #7a4a00
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .alert-warn {
+                background: #3c2a19;
+                border-color: #624321;
+                color: #ffdba2
+            }
+        }
+
+        .btn-copy {
+            border: 1px solid #d2d7e0;
+            border-radius: 10px;
+            padding: 6px 10px
+        }
+
+        .btn-copy.ok {
+            border-color: #22c55e;
+            color: #22c55e
+        }
+
+        .seg-meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #e5e7eb;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #475569;
+            background: var(--card)
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .meta {
+                border-color: #223047;
+                color: #a9b7c8
+            }
+        }
+
+        .toggle {
+            border: 1px solid rgba(255, 255, 255, .35);
+            border-radius: 999px;
+            padding: 4px 10px
+        }
+
+        .toggle input {
+            accent-color: #fff
+        }
+
+        /* put this with your other styles */
+.map-card .card-body{
+  position: relative;      /* create a stacking context */
+  overflow: hidden;        /* clip Leaflet panes/controls */
+}
+
+/* keep the map itself at the bottom of that context */
+#map{
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 380px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+/* optional: ensure Leaflet container doesn't float above siblings */
+.leaflet-container{ z-index: 0; }
+
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="inner">
+            <div class="brand">
+                <img src="logo.png" alt="Logo">
+                <h1>Airline Flight®</h1>
+            </div>
+            <div class="inline">
+                <button id="copyRef" class="btn-ghost" title="Copy reference"><i class="far fa-copy"></i>
+                    KA837563</button>
+                <button id="shareBtn" class="btn-ghost" title="Share link"><i class="fas fa-share-alt"></i>
+                    Share</button>
+                <label class="toggle inline" title="Dark mode">
+                    <input id="darkToggle" type="checkbox" /> <span>&nbsp;Dark</span>
+                </label>
+                <span class="chip"><i class="far fa-clock"></i><span id="localTime">—:—</span></span>
+                <span class="chip"><i class="fas fa-shield-alt"></i> Verified link</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-narrow">
+        <!-- Disruption banner -->
+        <div id="banner" class="alert-inline alert-warn mb-3 d-none">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong class="ml-1">Advisory:</strong> Minor operational delay at CMN due to ground congestion. Updated
+            times applied below.
+        </div>
+
+        <!-- Top summary -->
+        <div class="mb-3">
+            <div class="kicker">Tracking reference</div>
+            <h2 class="mb-1">KA837563 <span class="badge badge-soft">LOS → CMN → DFW</span></h2>
+            <div class="inline">
+                <span class="badge-soft"><i class="fas fa-plane"></i> Flight No: KA837563</span>
+                <span class="badge-soft"><i class="far fa-clock"></i> Scheduled: Fri 4:30 PM</span>
+                <span class="badge-soft"><i class="fas fa-chair"></i> Pax: 20</span>
+                <span class="badge-soft"><i class="fas fa-exchange-alt"></i> Stopovers: 2</span>
+            </div>
+        </div>
+
+        <!-- Status + progress -->
+        <article class="card mb-3">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span>Live Status</span>
+                <div class="inline">
+                    <span class="badge-soft" id="etaBadge"><i class="far fa-hourglass"></i> ETA —</span>
+                    <span class="badge-soft" id="onTimeBadge"><i class="fas fa-clock"></i> On Time</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="tl" aria-label="Flight progress timeline">
+                    <div class="tl-step done">
+                        <div class="tl-ico"><i class="fa fa-check"></i></div>
+                        <div class="tl-lbl">Confirmed</div>
+                    </div>
+                    <div class="tl-step done">
+                        <div class="tl-ico"><i class="fa fa-ticket-alt"></i></div>
+                        <div class="tl-lbl">Boarded</div>
+                    </div>
+                    <div class="tl-step done">
+                        <div class="tl-ico"><i class="fa fa-plane-departure"></i></div>
+                        <div class="tl-lbl">Departed LOS</div>
+                    </div>
+                    <div class="tl-step active">
+                        <div class="tl-ico"><i class="fa fa-plane"></i></div>
+                        <div class="tl-lbl">Stopover CMN</div>
+                    </div>
+                    <div class="tl-step">
+                        <div class="tl-ico"><i class="fa fa-plane-arrival"></i></div>
+                        <div class="tl-lbl">Arrive DFW</div>
+                    </div>
+                </div>
+
+                <div class="mb-2 d-flex align-items-center justify-content-between">
+                    <div><strong>Overall progress</strong></div>
+                    <div id="progressLabel" class="text-muted small">—%</div>
+                </div>
+                <div class="progress-wrap mb-3" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                    aria-label="Overall flight progress">
+                    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="stat">
+                            <div class="k">Airports & Local Times</div>
+                            <div class="d-flex flex-wrap mt-2" style="gap:10px">
+                                <div><strong>LOS</strong> <small class="text-muted d-block" id="tLOS">—</small></div>
+                                <div><strong>CMN</strong> <small class="text-muted d-block" id="tCMN">—</small></div>
+                                <div><strong>DFW</strong> <small class="text-muted d-block" id="tDFW">—</small></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="stat">
+                            <div class="k">Current Leg Details</div>
+                            <div class="seg-meta mt-2">
+                                <span class="meta"><i class="fas fa-plane"></i> CMN → DFW</span>
+                                <span class="meta"><i class="fas fa-door-open"></i> Gate B12</span>
+                                <span class="meta"><i class="fas fa-building"></i> Terminal 2</span>
+                                <span class="meta"><i class="fas fa-suitcase-rolling"></i> Re-boarding in <span
+                                        id="countdown" class="count ml-1">—</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </article>
+
+        <!-- Map + route -->
+        <article class="card mb-3">
+            <div class="card-header">Route Map</div>
+            <div class="card-body">
+                <div id="map" class="skeleton" aria-label="Route map LOS to CMN to DFW"></div>
+            </div>
+        </article>
+
+        <!-- Segments table -->
+        <article class="card mb-4">
+            <div class="card-header">Flight Segments</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm mb-0 table-segs">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Leg</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Scheduled (local)</th>
+                                <th>Status</th>
+                                <th class="text-right">Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody id="segRows">
+                            <!-- filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </article>
+
+        <div class="footer text-center">
+            © 2024 Online Tracker. Reference: KA837563
+        </div>
+    </main>
+
+    <script>
+        // ---------- Utilities ----------
+        const oneH = 60 * 60 * 1000;
+        const fmt2 = n => String(n).padStart(2, '0');
+
+        function tz(dt, tzName) {
+            try {
+                return new Intl.DateTimeFormat(undefined, {
+                    timeZone: tzName, hour: '2-digit', minute: '2-digit', second: '2-digit',
+                    year: 'numeric', month: 'short', day: '2-digit'
+                }).format(dt);
+            } catch { return '—'; }
+        }
+
+        // ---------- Demo schedule (edit to server-provided UTCs if needed) ----------
+        const now = Date.now();
+        const schedule = [
+            {
+                leg: 'LOS → CMN',
+                from: { code: 'LOS', name: 'Lagos (LOS)', tz: 'Africa/Lagos', lat: 6.5774, lon: 3.3211 },
+                to: { code: 'CMN', name: 'Casablanca (CMN)', tz: 'Africa/Casablanca', lat: 33.3667, lon: -7.5867 },
+                depTs: now - 9 * oneH,
+                arrTs: now - 1 * oneH,
+                status: 'Arrived',
+            },
+            {
+                leg: 'CMN → DFW',
+                from: { code: 'CMN', name: 'Casablanca (CMN)', tz: 'Africa/Casablanca', lat: 33.3667, lon: -7.5867 },
+                to: { code: 'DFW', name: 'Dallas/Fort Worth (DFW)', tz: 'America/Chicago', lat: 32.8998, lon: -97.0403 },
+                depTs: now + (4 * 24 * oneH),          // departs in 4 days
+                arrTs: now + (4 * 24 * oneH) + 10 * oneH,// 10h duration
+                status: 'Scheduled',
+            }
+        ];
+
+        // Optional: simulate a small delay (set to >0 to show banner)
+        const cmnDelayMinutes = 15;
+
+        // ---------- Header clock ----------
+        function tickClock() {
+            document.getElementById('localTime').textContent =
+                new Date().toLocaleString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        tickClock(); setInterval(tickClock, 1000);
+
+        // ---------- Airport local clocks ----------
+        function tickAirports() {
+            const d = new Date();
+            document.getElementById('tLOS').textContent = tz(d, 'Africa/Lagos');
+            document.getElementById('tCMN').textContent = tz(d, 'Africa/Casablanca');
+            document.getElementById('tDFW').textContent = tz(d, 'America/Chicago');
+        }
+        tickAirports(); setInterval(tickAirports, 1000);
+
+        // ---------- Overall progress ----------
+        (function overallProgress() {
+            const totalLegs = schedule.length;
+            let done = 0;
+            for (const leg of schedule) {
+                if (Date.now() >= leg.arrTs) done++;
+            }
+            const percent = Math.round((done / totalLegs) * 100);
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressLabel').textContent = percent + '%';
+        })();
+
+        // ---------- Countdown to re-boarding (2h before dep) ----------
+        const nextLeg = schedule[1];
+        const reboardTs = nextLeg.depTs - 2 * oneH;
+        function tickCountdown() {
+            let diff = Math.max(0, reboardTs - Date.now());
+            const d = Math.floor(diff / (24 * 60 * 60 * 1000)); diff %= 24 * 60 * 60 * 1000;
+            const h = Math.floor(diff / (60 * 60 * 1000)); diff %= 60 * 60 * 1000;
+            const m = Math.floor(diff / (60 * 1000)); diff %= 60 * 1000;
+            const s = Math.floor(diff / 1000);
+            document.getElementById('countdown').textContent = `${d}d ${fmt2(h)}h ${fmt2(m)}m ${fmt2(s)}s`;
+        }
+        tickCountdown(); setInterval(tickCountdown, 1000);
+
+        // ---------- Segments table render + per-leg progress ----------
+        (function renderSegments() {
+            const tbody = document.getElementById('segRows');
+            schedule.forEach((leg, idx) => {
+                const nowTs = Date.now();
+                let segPct = 0;
+                if (nowTs <= leg.depTs) segPct = 0;
+                else if (nowTs >= leg.arrTs) segPct = 100;
+                else segPct = Math.round(((nowTs - leg.depTs) / (leg.arrTs - leg.depTs)) * 100);
+
+                // apply delay preview on second leg (ETD/ETA)
+                const adjDepTs = idx === 1 ? leg.depTs + cmnDelayMinutes * 60 * 1000 : leg.depTs;
+                const adjArrTs = idx === 1 ? leg.arrTs + cmnDelayMinutes * 60 * 1000 : leg.arrTs;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+          <td>${idx + 1} <small class="text-muted d-block">${leg.leg}</small></td>
+          <td><strong>${leg.from.code}</strong> <small class="text-muted d-block">${leg.from.name}</small></td>
+          <td><strong>${leg.to.code}</strong> <small class="text-muted d-block">${leg.to.name}</small></td>
+          <td>
+            <div><i class="far fa-calendar"></i>
+              <small class="text-muted">Dep:</small> ${new Date(adjDepTs).toLocaleString(undefined, { timeZone: leg.from.tz })}
+            </div>
+            <div><small class="text-muted">Arr:</small> ${new Date(adjArrTs).toLocaleString(undefined, { timeZone: leg.to.tz })}</div>
+          </td>
+          <td>
+            ${nowTs >= leg.arrTs
+                        ? '<span class="badge badge-success">Arrived</span>'
+                        : (nowTs >= leg.depTs
+                            ? '<span class="badge badge-info">En-route</span>'
+                            : '<span class="badge badge-secondary">Scheduled</span>')}
+          </td>
+          <td class="text-right" style="width:160px">
+            <div class="progress" style="height:8px">
+              <div class="progress-bar bg-info" role="progressbar" style="width:${segPct}%"></div>
+            </div>
+            <small class="text-muted">${segPct}%</small>
+          </td>
+        `;
+                tbody.appendChild(row);
+            });
+        })();
+
+        // ---------- ETA + On-time/Delayed badges ----------
+        (function etaAndPunctuality() {
+            const etaBadge = document.getElementById('etaBadge');
+            const onTime = document.getElementById('onTimeBadge');
+            const etaTs = nextLeg.arrTs + cmnDelayMinutes * 60 * 1000;
+            const etaStr = new Date(etaTs).toLocaleString(undefined, { timeZone: nextLeg.to.tz });
+            etaBadge.innerHTML = `<i class="far fa-hourglass"></i> ETA ${etaStr}`;
+
+            if (cmnDelayMinutes > 0) {
+                onTime.innerHTML = `<i class="fas fa-exclamation-circle"></i> Delayed ${cmnDelayMinutes}m`;
+                onTime.style.color = '#b45309';
+                onTime.style.borderColor = '#f59e0b';
+                document.getElementById('banner').classList.remove('d-none');
+            }
+        })();
+
+        // ---------- Leaflet map ----------
+        window.addEventListener('load', () => {
+            const mapEl = document.getElementById('map');
+            const map = L.map('map', { zoomControl: true, scrollWheelZoom: false });
+
+            // Tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 8,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            // Points (dedup adjacency)
+            const pts = schedule.map(s => [s.from, s.to])
+                .flat()
+                .filter((p, i, arr) => i === 0 || p.code !== arr[i - 1].code);
+
+            const latlngs = pts.map(p => [p.lat, p.lon]);
+
+            // Markers
+            pts.forEach((p, i) => {
+                const kind = (i === 0) ? '#16a34a' : (i === pts.length - 1 ? '#334155' : '#2563eb');
+                const icon = L.divIcon({
+                    className: 'mk',
+                    html: `<div style="background:${kind};width:10px;height:10px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 2px rgba(0,0,0,.15)"></div>`,
+                    iconSize: [16, 16], iconAnchor: [8, 8]
+                });
+                L.marker([p.lat, p.lon], { icon })
+                    .addTo(map)
+                    .bindPopup(`<strong>${p.name}</strong><br/>${p.code}`);
+            });
+
+            // Completed (LOS→CMN) as dashed green; upcoming (CMN→DFW) blue
+            const doneSeg = L.polyline([[schedule[0].from.lat, schedule[0].from.lon], [schedule[0].to.lat, schedule[0].to.lon]],
+                { color: '#16a34a', weight: 4, opacity: 0.9, dashArray: '6 4' }).addTo(map);
+            const nextSeg = L.polyline([[schedule[1].from.lat, schedule[1].from.lon], [schedule[1].to.lat, schedule[1].to.lon]],
+                { color: '#2563eb', weight: 3, opacity: 0.9 }).addTo(map);
+
+            map.fitBounds(L.featureGroup([doneSeg, nextSeg]).getBounds(), { padding: [28, 28] });
+            mapEl.classList.remove('skeleton'); // remove shimmer once map is ready
+        });
+
+        // ---------- Share / Copy / Dark toggle ----------
+        document.getElementById('copyRef').addEventListener('click', async (e) => {
+            try {
+                await navigator.clipboard.writeText('KA837563');
+                e.currentTarget.classList.add('ok');
+                e.currentTarget.innerHTML = '<i class="fas fa-check"></i> Copied';
+                setTimeout(() => { e.currentTarget.classList.remove('ok'); e.currentTarget.innerHTML = '<i class="far fa-copy"></i> KA837563'; }, 1400);
+            } catch { }
+        });
+
+        document.getElementById('shareBtn').addEventListener('click', async () => {
+            const url = location.href;
+            if (navigator.share) {
+                try { await navigator.share({ title: 'Flight KA837563', url }); } catch { }
+            } else {
+                try { await navigator.clipboard.writeText(url); alert('Link copied'); } catch { }
+            }
+        });
+
+        const darkToggle = document.getElementById('darkToggle');
+        // Persist user preference in localStorage
+        const pref = localStorage.getItem('prefers-dark');
+        if (pref === '1') document.documentElement.style.colorScheme = 'dark';
+        darkToggle.checked = pref === '1';
+        darkToggle.addEventListener('change', () => {
+            const on = darkToggle.checked;
+            document.documentElement.style.colorScheme = on ? 'dark' : 'light';
+            localStorage.setItem('prefers-dark', on ? '1' : '0');
+        });
+    </script>
+
+    <!-- Bootstrap JS (optional) -->
+    <script defer src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script defer src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+</body>
+
+</html>

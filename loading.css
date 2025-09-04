@@ -1,0 +1,45 @@
+/* Lightweight full-screen overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, .55);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 1000
+}
+
+.overlay .content {
+  background: rgba(255, 255, 255, .9);
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 22px 26px;
+  box-shadow: 0 10px 40px rgba(2, 6, 23, .25);
+  text-align: center
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #cfe3ff;
+  border-top-color: #0f6be1;
+  border-radius: 50%;
+  animation: s 1s linear infinite;
+  margin: 0 auto 10px
+}
+
+@keyframes s {
+  to {
+    transform: rotate(360deg)
+  }
+}
+
+/* keep your existing styles, then add: */
+.overlay {
+  opacity: 1;
+  transition: opacity .35s ease;
+}
+.overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
